@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title> Jadwal Sholat & Kiblat Pro </title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Outfit:wght@300;400;500;600&display=swap"
+    rel="stylesheet">
+  <!-- CSS Link -->
+  <link rel="stylesheet" href="style.css">
+  <!-- Leaflet Map -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <!-- Libraries for Export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+
+<body>
+
+  <div id="stars"></div>
+  <div id="stars2"></div>
+  <div id="stars3"></div>
+
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="spinner"></div>
+    <p style="margin-top: 20px; color: var(--gold); letter-spacing: 0.2em;">BISMILLAH...</p>
+  </div>
+
+  <div class="container">
+    <!-- Main Navigation Bar (Unified) -->
+    <div class="unified-nav">
+        <button class="nav-tab active" data-view="prayer-section"><i class="fas fa-clock"></i> Waktu Sholat</button>
+        <button class="nav-tab" data-view="qibla-section"><i class="fas fa-compass"></i> Arah Kiblat</button>
+    </div>
+
+    <div class="header">
+      <span class="arabic-title" id="mainArabicTitle">أوقات الصلاة</span>
+      <p class="title" id="mainTitle">Jadwal Waktu Sholat Pro</p>
+    </div>
+
+
+    <!-- PRAYER SECTION (Original Environment) -->
+    <div id="prayer-section" class="main-feature-view active">
+        <div class="main-grid">
+        <!-- Sidebar Settings -->
+        <div class="sidebar">
+            <div class="panel">
+            <div class="form-row">
+                <div class="input-group">
+                <label>Cari Kota / Wilayah</label>
+                <div class="search-wrap">
+                    <input type="text" class="cityInput" placeholder="Contoh: Jakarta, Mecca..." autocomplete="off">
+                    <div class="suggestions"></div>
+                </div>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="input-group">
+                <label>Wilayah Indonesia</label>
+                <select class="regionSelect"></select>
+                </div>
+            </div>
+            <div class="form-row grid-2">
+                <div class="input-group">
+                <label>Bulan</label>
+                    <select id="monthSelect" onchange="updateData()">
+                    <option value="1">Januari</option>
+                    <option value="2">Februari</option>
+                    <option value="3">Maret</option>
+                    <option value="4">April</option>
+                    <option value="5">Mei</option>
+                    <option value="6">Juni</option>
+                    <option value="7">Juli</option>
+                    <option value="8">Agustus</option>
+                    <option value="9">September</option>
+                    <option value="10">Oktober</option>
+                    <option value="11">November</option>
+                    <option value="12">Desember</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                <label>Tahun</label>
+                <select id="yearInput" onchange="updateData()"></select>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="input-group">
+                <label>Tampilan Kalender</label>
+                <select id="calendarType" onchange="renderMonthly()">
+                    <option value="gregorian">Masehi</option>
+                    <option value="hijri">Hijriah</option>
+                </select>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="input-group">
+                <label>Metode Hisab</label>
+                <select id="methodSelect" onchange="updateData()">
+                    <option value="11">Kemenag RI</option>
+                    <option value="4">Umm al-Qura</option>
+                    <option value="2">ISNA</option>
+                    <option value="3">MWL</option>
+                    <option value="1">Egyptian</option>
+                </select>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="input-group">
+                <label>Mazhab Ashar</label>
+                <select id="asrSchool" onchange="updateData()">
+                    <option value="0">Syafi'i, Maliki, Hambali</option>
+                    <option value="1">Hanafi</option>
+                </select>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 10px; margin-top: 10px;">
+                <button class="btn btn-secondary" style="flex: 1" onclick="getLocation()">📡 GPS</button>
+                <button class="btn btn-primary" style="flex: 2" onclick="updateData()">🕌 Update</button>
+            </div>
+            </div>
+
+            <!-- Export Buttons -->
+            <div class="export-card">
+            <label style="color: var(--gold); font-size: 0.7rem; text-transform: uppercase; margin-bottom: 10px; display: block;">Export Bulanan</label>
+            <div class="export-grid">
+                <button class="btn-fancy btn-pdf" onclick="exportToPDF()">PDF</button>
+                <button class="btn-fancy btn-excel" onclick="exportToExcel()">Excel</button>
+                <button class="btn-fancy btn-txt" onclick="exportToTXT()">TXT</button>
+            </div>
+            <label style="color: var(--gold); font-size: 0.7rem; text-transform: uppercase; margin-top: 20px; margin-bottom: 10px; display: block;">Export Harian</label>
+            <div class="export-grid">
+                <button class="btn-fancy btn-pdf" onclick="exportDailyPDF()">PDF</button>
+                <button class="btn-fancy btn-excel" onclick="exportDailyExcel()">Excel</button>
+                <button class="btn-fancy btn-txt" onclick="exportDailyTXT()">TXT</button>
+            </div>
+            </div>
+        </div>
+
+        <!-- Main Content Area -->
+        <div class="content-area">
+            <div class="view-tabs">
+            <button class="tab-btn active" onclick="switchView(event, 'daily')">Harian</button>
+            <button class="tab-btn" onclick="switchView(event, 'monthly')">Bulanan</button>
+            </div>
+
+            <!-- Info Bar -->
+            <div class="info-bar">
+            <div>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                <div class="loc-name displayLoc">Menunggu Lokasi...</div>
+                <span id="offlineBadge" style="display: none; background: rgba(201, 168, 76, 0.2); color: var(--gold); font-size: 0.6rem; padding: 2px 8px; border-radius: 10px; border: 1px solid var(--gold);">OFFLINE</span>
+                </div>
+                <div style="font-size: 0.7rem; color: var(--muted);" class="displayCoords">-</div>
+            </div>
+            <div style="text-align: right">
+                <div class="date-hijri displayHijri">-</div>
+                <div style="font-size: 1.2rem; font-weight: 600; color: var(--gold-light); margin: 5px 0;" class="liveClock">00:00:00</div>
+                <div style="font-size: 0.8rem; color: var(--muted);" class="displayMasehi">-</div>
+            </div>
+            </div>
+
+            <!-- Views -->
+            <div id="dailyView" class="view-content active">
+            <div class="prayer-list" id="dailyList"></div>
+            </div>
+
+            <div id="monthlyView" class="view-content">
+            <div class="table-container">
+                <table>
+                <thead>
+                    <tr>
+                    <th>Tgl</th>
+                    <th>Imsak</th>
+                    <th>Subuh</th>
+                    <th>Terbit</th>
+                    <th>Dhuha</th>
+                    <th>Dzuhur</th>
+                    <th>Ashar</th>
+                    <th>Maghrib</th>
+                    <th>Isya</th>
+                    </tr>
+                </thead>
+                <tbody id="monthlyBody"></tbody>
+                </table>
+            </div>
+            </div>
+        </div>
+        </div>
+    </div>
+
+    <!-- QIBLA SECTION (New Integrated Feature) -->
+    <div id="qibla-section" class="main-feature-view">
+        <div class="main-grid">
+            <div class="sidebar">
+                <div class="panel">
+                    <div class="form-row">
+                        <div class="input-group">
+                            <label>Derajat Kiblat</label>
+                            <div class="qibla-big-value" id="qiblaValue">--°</div>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="input-group">
+                            <label>Cari Kota / Wilayah</label>
+                            <div class="search-wrap">
+                                <input type="text" class="cityInput" placeholder="Contoh: Jakarta, Mecca..." autocomplete="off">
+                                <div class="suggestions"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="input-group">
+                            <label>Wilayah Indonesia</label>
+                            <select class="regionSelect"></select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="input-group">
+                            <label>Lokasi Terdeteksi</label>
+                            <div class="loc-name displayLoc" style="font-size: 0.9rem;">--</div>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" style="width: 100%; margin-top: 10px;" onclick="getLocation()">📡 Refresh Lokasi</button>
+                </div>
+            </div>
+
+            <div class="content-area">
+                <div class="view-tabs">
+                    <button class="tab-btn active" id="btnCompassTab">Kompas</button>
+                    <button class="tab-btn" id="btnMapTab">Peta Lokasi</button>
+                </div>
+
+                <div id="compassView" class="qibla-view-tab active">
+                    <div class="panel compass-panel">
+                        <div class="compass-wrapper">
+                            <div class="compass-main" id="compassRing">
+                                <div class="compass-dir n">U</div>
+                                <div class="compass-dir e">T</div>
+                                <div class="compass-dir s">S</div>
+                                <div class="compass-dir w">B</div>
+                                <div class="qibla-pointer" id="qiblaPointer">
+                                    <div class="pointer-head"></div>
+                                    <div class="pointer-label">KIBLAT</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="qiblaMapView" class="qibla-view-tab">
+                    <div class="panel map-panel">
+                        <div id="map" style="height: 400px; border-radius: 15px;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+  </div>
+
+  <!-- JS Link -->
+  <script src="script.js"></script>
+</body>
+</html>
